@@ -32,7 +32,7 @@ bool QueryHTTP(ProxyHTTP http, any data)
 	ctx.HTTP = http;
 	ctx.Data = data;
 
-	SteamWorks_SetHTTPCallbacks(request, OnRequest_Completed, _, OnRequest_DataReceived);
+	SteamWorks_SetHTTPCallbacks(request, OnRequest_Completed);
 	SteamWorks_SetHTTPRequestUserAgentInfo(request, " ProxyKiller");
 	SteamWorks_SetHTTPRequestContextValue(request, ctx);
 	SteamWorks_SendHTTPRequest(request);
@@ -55,17 +55,13 @@ public void OnRequest_Completed(Handle request, bool failure, bool requestSucces
 		char requestUrl[MAX_HTTP_URL_LENGTH];
 		ctx.HTTP.GetUrl(requestUrl, sizeof(requestUrl));
 		g_Logger.ErrorMessage("Error making http request to \"%s\" - Status: %d", requestUrl, status);
+
+		DoCallback(ctx.HTTP.Callback, ctx.HTTP.Response, "", ctx.Data);
 	}
-}
-
-// =========================================================== //
-
-public void OnRequest_DataReceived(Handle request, bool failure, int offset, int bytesReceived, ProxyHTTPContext ctx)
-{
-	g_Logger.PrintFrame();
-
-	if (!failure)
+	else
 	{
+		// The body is read here: Steam only sends the data received callback
+		// for streamed requests, and QueryHTTP does not stream.
 		int bodySize = 0;
 		SteamWorks_GetHTTPResponseBodySize(request, bodySize);
 
@@ -85,16 +81,8 @@ public void OnRequest_DataReceived(Handle request, bool failure, int offset, int
 			SteamWorks_GetHTTPResponseBodyCallback(request, OnRequest_Data, ctx);
 		}
 	}
-	else
-	{
-		DoCallback(ctx.HTTP.Callback, ctx.HTTP.Response, "", ctx.Data);
-	}
 
-	if (ctx != null)
-	{
-		ctx.Dispose();
-	}
-
+	ctx.Dispose();
 	delete request;
 }
 
