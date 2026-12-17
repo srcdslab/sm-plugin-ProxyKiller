@@ -120,7 +120,6 @@ static void Internal_Handle_JSON(const char[] response, ProxyServiceContext ctx,
 	if (originalPtr != null)
 	{
 		originalPtr.Cleanup();
-		delete originalPtr;
 	}
 
 	strcopy(buffer, maxlength, responseValue);
