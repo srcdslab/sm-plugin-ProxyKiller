@@ -32,6 +32,7 @@ public void OnService(ProxyHTTPResponse response, const char[] responseStr, Prox
 		ctx.Service.GetName(service, sizeof(service));
 
 		g_Logger.ErrorMessage("Error occured while querying service %s", service);
+		ctx.Dispose();
 		return;
 	}
 
