@@ -36,13 +36,25 @@ public void OnService(ProxyHTTPResponse response, const char[] responseStr, Prox
 		return;
 	}
 
+	// A wrong key, a spent quota or a service that is down says nothing about the address, so it isn't cached.
+	bool refused = ctx.Service.ExpectedResponse.Type != ResponseType_STATUSCODE
+		&& (response.Status < 200 || response.Status > 299);
+
+	if (refused)
+	{
+		char service[MAX_SERVICE_NAME_LENGTH];
+		ctx.Service.GetName(service, sizeof(service));
+
+		g_Logger.ErrorMessage("Service %s answered with status %d, result not cached", service, response.Status);
+	}
+
 	bool result = GetResultFromResponse(responseStr, ctx);
 
 	int client = GetClientOfUserId(ctx.User.UserId);
 
 	Call_OnClientResult(ctx.User, result, false);
 
-	if (Call_DoClientResultCache(ctx.User, result))
+	if (!refused && Call_DoClientResultCache(ctx.User, result))
 	{
 		TryPushCache(ctx.User, ctx.Service, result);
 	}
