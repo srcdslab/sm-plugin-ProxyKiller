@@ -48,7 +48,7 @@ public void OnService(ProxyHTTPResponse response, const char[] responseStr, Prox
 		g_Logger.ErrorMessage("Service %s answered with status %d, result not cached", service, response.Status);
 	}
 
-	bool result = GetResultFromResponse(responseStr, ctx);
+	bool result = GetResultFromResponse(responseStr, response.Status, ctx);
 
 	int client = GetClientOfUserId(ctx.User.UserId);
 

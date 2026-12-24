@@ -5,7 +5,7 @@
 
 // =========================================================== //
 
-bool GetResultFromResponse(const char[] response, ProxyServiceContext ctx)
+bool GetResultFromResponse(const char[] response, int status, ProxyServiceContext ctx)
 {
 	g_Logger.PrintFrame();
 
@@ -27,7 +27,7 @@ bool GetResultFromResponse(const char[] response, ProxyServiceContext ctx)
 		}
 		case ResponseType_STATUSCODE:
 		{
-			Internal_Handle_StatusCode(ctx, responseValue, sizeof(responseValue));
+			Internal_Handle_StatusCode(status, responseValue, sizeof(responseValue));
 		}
 	}
 
@@ -131,12 +131,12 @@ static void Internal_Handle_PlainText(const char[] response, char[] buffer, int 
 	strcopy(buffer, maxlength, response);
 }
 
-static void Internal_Handle_StatusCode(ProxyServiceContext ctx, char[] buffer, int maxlength)
+static void Internal_Handle_StatusCode(int status, char[] buffer, int maxlength)
 {
 	g_Logger.PrintFrame();
 
 	char statusCode[12];
-	IntToString(ctx.Service.Response.Status, statusCode, sizeof(statusCode));
+	IntToString(status, statusCode, sizeof(statusCode));
 
 	strcopy(buffer, maxlength, statusCode);
 }
