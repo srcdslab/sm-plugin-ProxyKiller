@@ -48,7 +48,8 @@ public void OnService(ProxyHTTPResponse response, const char[] responseStr, Prox
 		g_Logger.ErrorMessage("Service %s answered with status %d, result not cached", service, response.Status);
 	}
 
-	bool result = GetResultFromResponse(responseStr, response.Status, ctx);
+	// With "notequal" an error body never matches the expected value: it must not count as a proxy either.
+	bool result = !refused && GetResultFromResponse(responseStr, response.Status, ctx);
 
 	int client = GetClientOfUserId(ctx.User.UserId);
 
